@@ -82,3 +82,9 @@ teardown() {
     run_logged "echo task" bash -c 'echo hello-capture' >/dev/null
     grep -rq "hello-capture" "${SANDEVISTAN_WORKSPACE}/output/"
 }
+
+@test "session_init: in a RedZone box the workspace lives under REDZONE_DATA" {
+    unset SANDEVISTAN_WORKSPACE_ROOT PENTEST_ENGAGEMENTS
+    REDZONE_DATA="${WS_ROOT}/data" session_init "client-audit"
+    [[ "${SANDEVISTAN_WORKSPACE}" == "${WS_ROOT}/data/sandevistan-engagements/client-audit-"* ]]
+}
