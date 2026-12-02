@@ -45,8 +45,8 @@ session_init() {
     if ! _validate_session_name "${name}"; then
         name="engagement"
     fi
-    # Inside the box PENTEST_ENGAGEMENTS points at the host-mounted dir.
-    : "${SANDEVISTAN_WORKSPACE_ROOT:=${PENTEST_ENGAGEMENTS:-${HOME}/sandevistan-engagements}}"
+    # In a RedZone box HOME is a throwaway tmpfs: REDZONE_DATA is the kept folder.
+    : "${SANDEVISTAN_WORKSPACE_ROOT:=${PENTEST_ENGAGEMENTS:-${REDZONE_DATA:-${HOME}}/sandevistan-engagements}}"
 
     local ts
     ts="$(date -u +%Y%m%d-%H%M%S)"

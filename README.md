@@ -18,11 +18,9 @@ cd sandevistan && chmod +x sandevistan.sh
 ./sandevistan.sh
 ```
 
-Runs natively on Debian/Kali. On Fedora, Arch, openSUSE or an atomic distro
-(Bazzite, Silverblue) it offers a per-toolkit Debian box (podman/docker) and installs
-each tool the first time you pick it. Inside that box scans fall back to an
-unprivileged connect scan automatically, so nmap never dies on a missing raw
-socket. See [docs/DISTRO_COMPAT.md](docs/DISTRO_COMPAT.md).
+Runs natively on Debian/Kali and installs each tool the first time you pick it.
+Without a raw socket (unprivileged user), nmap falls back to a connect scan
+automatically. On another distro, run it through [RedZone](#redzone).
 
 > **Heads-up:** SANDEVISTAN drives third-party tools and asks before every install.
 
@@ -61,9 +59,8 @@ sandevistan/
 │   ├── installer.sh   # install / prompt / logging helpers
 │   ├── logger.sh      # timestamped, greppable logging
 │   ├── session.sh     # engagement workspace
-│   ├── compat.sh      # native-or-box runtime (shared module)
 │   └── modules/       # one file per module
-└── docs/              # ARCHITECTURE.md, ADDING_A_TOOL.md, DISTRO_COMPAT.md
+└── docs/              # ARCHITECTURE.md, ADDING_A_TOOL.md
 ```
 
 ## Contributing
@@ -94,3 +91,19 @@ authors accept no liability for misuse or damage. No warranties, express or impl
 <https://linktr.ee/melvinpetit>
 
 ### Thank you!
+
+## RedZone
+
+[RedZone](https://github.com/WhiteMuush/RedZone) runs the WhiteMuush toolkits in a fresh, hardened Debian box, on any Linux distro. It is optional and installed separately: SANDEVISTAN never installs it and never asks for it.
+
+- **Without RedZone**, `./sandevistan.sh` runs directly on your machine, as described above.
+- **With RedZone**, SANDEVISTAN runs isolated in a disposable container: non-root user, read-only system, no extra rights unless [`box.conf`](box.conf) declares them. Outputs stay on your machine in `~/.local/share/redzone/sandevistan/`.
+
+[`box.conf`](box.conf) declares what the box needs (packages, tools, rights). Once [RedZone is installed](https://github.com/WhiteMuush/RedZone#quick-start-local-build):
+
+```bash
+cd /path/to/sandevistan && redzone run .   # the first run registers the toolkit
+redzone sandevistan                          # afterwards, from any folder
+```
+
+The box ships the Debian 13 tools (nmap, masscan, sqlmap, hydra, john, hashcat, ...). Kali-only tools (amass, nikto, theHarvester, wapiti, metasploit, searchsploit, shellter, wpscan, evil-winrm) are not in the box yet: RedZone adds them with Kali repository support. Engagement workspaces go to `~/.local/share/redzone/sandevistan/sandevistan-engagements/`.
